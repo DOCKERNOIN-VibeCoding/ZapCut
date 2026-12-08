@@ -187,6 +187,53 @@ export const FILTER_PRESETS: FilterPreset[] = [
   { id: "neon-cyber", name: "사이버펑크", category: "네온", look: { adjust: { contrast: 0.25, saturation: 0.3, tint: -0.25 }, splitShadow: { color: hex("#3a1ca8"), amount: 0.55 }, splitHighlight: { color: hex("#ff4fd8"), amount: 0.35 } } },
   { id: "neon-night", name: "네온 나이트", category: "네온", look: { adjust: { contrast: 0.2, saturation: 0.4, brightness: -0.05, temperature: -0.15 } } },
   { id: "neon-vapor", name: "베이퍼웨이브", category: "네온", look: { adjust: { saturation: 0.2, fade: 0.2 }, gamma: [1.12, 0.92, 1.15] } },
+  // 인물 (추가)
+  { id: "portrait-pale", name: "뽀얀 피부", category: "인물", look: { adjust: { brightness: 0.18, contrast: -0.12, saturation: -0.1, highlights: 0.15, tint: -0.05 }, splitHighlight: { color: hex("#fff0f0"), amount: 0.3 } } },
+  { id: "portrait-tan", name: "건강한 피부", category: "인물", look: { adjust: { temperature: 0.12, saturation: 0.1, contrast: 0.1, tint: -0.05 }, splitShadow: { color: hex("#7a4a30"), amount: 0.2 } } },
+  // 음식 (추가)
+  { id: "food-grill", name: "고기 굽는 날", category: "음식", look: { adjust: { temperature: 0.2, saturation: 0.2, contrast: 0.15, shadows: -0.05 }, splitHighlight: { color: hex("#ffb070"), amount: 0.25 } } },
+  { id: "food-coffee", name: "커피", category: "음식", look: { adjust: { temperature: 0.15, contrast: 0.15, saturation: -0.1, shadows: -0.1 }, splitShadow: { color: hex("#4a2e1e"), amount: 0.3 } } },
+  // 청량
+  { id: "fresh-soda", name: "소다", category: "청량", look: { adjust: { temperature: -0.12, tint: 0.02, brightness: 0.08, saturation: 0.12, highlights: 0.1, contrast: 0.05 }, splitHighlight: { color: hex("#e8fbff"), amount: 0.25 } } },
+  { id: "fresh-ocean", name: "바다", category: "청량", look: { adjust: { temperature: -0.2, saturation: 0.25, vibrance: 0.2, contrast: 0.1, hue: 0.02 }, splitShadow: { color: hex("#1b5f8a"), amount: 0.3 } } },
+  { id: "fresh-morning", name: "아침 햇살", category: "청량", look: { adjust: { exposure: 0.08, temperature: 0.05, highlights: 0.15, shadows: 0.15, saturation: -0.05, fade: 0.08 }, splitHighlight: { color: hex("#fff6dc"), amount: 0.3 } } },
+  { id: "fresh-white", name: "깨끗한 흰색", category: "청량", look: { adjust: { brightness: 0.15, contrast: -0.05, saturation: -0.1, temperature: -0.06, highlights: 0.2 } } },
+  { id: "fresh-lemon", name: "레몬", category: "청량", look: { adjust: { temperature: 0.1, tint: 0.08, saturation: 0.15, brightness: 0.08 }, splitHighlight: { color: hex("#fff3a0"), amount: 0.3 } } },
+  // 햇빛
+  { id: "sun-golden", name: "골든 아워", category: "햇빛", look: { adjust: { temperature: 0.35, saturation: 0.15, contrast: 0.08, highlights: -0.05 }, splitHighlight: { color: hex("#ffc070"), amount: 0.4 }, splitShadow: { color: hex("#6a3b2a"), amount: 0.15 } } },
+  { id: "sun-magic", name: "매직 아워", category: "햇빛", look: { adjust: { temperature: 0.15, tint: -0.18, saturation: 0.1, fade: 0.1 }, splitShadow: { color: hex("#4b3a8f"), amount: 0.35 }, splitHighlight: { color: hex("#ffb27a"), amount: 0.35 } } },
+  { id: "sun-backlight", name: "역광", category: "햇빛", look: { adjust: { exposure: 0.1, contrast: -0.15, highlights: 0.25, fade: 0.15, temperature: 0.15 } } },
+  { id: "sun-noon", name: "한낮", category: "햇빛", look: { adjust: { contrast: 0.2, saturation: 0.2, highlights: -0.2, shadows: 0.15, temperature: 0.05 } } },
+  { id: "sun-overcast", name: "흐린 날", category: "햇빛", look: { adjust: { contrast: -0.1, saturation: -0.3, temperature: -0.1, fade: 0.12, brightness: 0.03 } } },
+  // 밤
+  { id: "night-city", name: "도시의 밤", category: "밤", look: { adjust: { contrast: 0.2, saturation: 0.15, temperature: -0.2, shadows: -0.1 }, splitHighlight: { color: hex("#ffb36b"), amount: 0.3 }, splitShadow: { color: hex("#13325e"), amount: 0.4 } } },
+  { id: "night-tungsten", name: "텅스텐", category: "밤", look: { adjust: { temperature: -0.35, tint: 0.05, contrast: 0.1, saturation: -0.05 } } },
+  { id: "night-sodium", name: "가로등", category: "밤", look: { adjust: { temperature: 0.4, tint: 0.1, saturation: -0.1, contrast: 0.15, shadows: -0.1 }, gamma: [1.05, 1, 0.85] } },
+  { id: "night-moon", name: "달빛", category: "밤", look: { mono: { tint: hex("#c8dcff"), amount: 0.6 }, adjust: { temperature: -0.2, brightness: -0.05, contrast: 0.1 } } },
+  { id: "night-rain", name: "비 오는 밤", category: "밤", look: { adjust: { contrast: 0.15, saturation: 0.2, tint: -0.15, brightness: -0.08 }, splitShadow: { color: hex("#0e4a5a"), amount: 0.45 }, splitHighlight: { color: hex("#ff6ab0"), amount: 0.25 } } },
+  // 필름 카메라
+  { id: "film-portrait", name: "인물 필름", category: "필름", look: { adjust: { contrast: -0.05, saturation: -0.08, temperature: 0.08 }, lift: [0.03, 0.02, 0.02], gamma: [1.03, 1, 0.96], splitHighlight: { color: hex("#ffe0c8"), amount: 0.25 } } },
+  { id: "film-gold", name: "골드 필름", category: "필름", look: { adjust: { temperature: 0.2, saturation: 0.15, contrast: 0.1 }, gamma: [1.06, 1.02, 0.88], lift: [0.03, 0.025, 0.01] } },
+  { id: "film-slide", name: "슬라이드 필름", category: "필름", look: { adjust: { contrast: 0.25, saturation: 0.4, vibrance: 0.1, shadows: -0.1 }, gamma: [0.98, 1.02, 1.04] } },
+  { id: "film-green", name: "초록빛 필름", category: "필름", look: { adjust: { tint: 0.12, contrast: 0.08, saturation: 0.05 }, splitShadow: { color: hex("#2e6b5a"), amount: 0.3 }, lift: [0.02, 0.04, 0.03] } },
+  { id: "film-expired", name: "유통기한 지난 필름", category: "필름", look: { adjust: { fade: 0.3, saturation: -0.15, contrast: -0.1 }, gamma: [1.1, 0.95, 1.08], splitHighlight: { color: hex("#ffd0a8"), amount: 0.3 }, lift: [0.06, 0.03, 0.05] } },
+  { id: "film-disposable", name: "일회용 카메라", category: "필름", look: { adjust: { contrast: 0.18, saturation: 0.12, temperature: 0.1, highlights: 0.1 }, lift: [0.04, 0.04, 0.02], splitShadow: { color: hex("#2a4f3e"), amount: 0.25 } } },
+  // 레트로 (추가)
+  { id: "retro-citypop", name: "시티팝", category: "레트로", look: { adjust: { saturation: 0.2, tint: -0.15, fade: 0.15, contrast: 0.05 }, splitShadow: { color: hex("#4a3aa8"), amount: 0.35 }, splitHighlight: { color: hex("#ff9ec4"), amount: 0.3 } } },
+  { id: "retro-80s", name: "80년대", category: "레트로", look: { adjust: { saturation: 0.3, contrast: 0.1, fade: 0.1 }, gamma: [1.08, 0.98, 1.1] } },
+  { id: "retro-90s", name: "90년대 캠코더", category: "레트로", look: { adjust: { saturation: -0.1, contrast: -0.08, fade: 0.15, temperature: 0.08, tint: 0.05 }, gamma: [1.02, 1.04, 0.95] } },
+  { id: "retro-faded", name: "빛바랜 사진", category: "레트로", look: { adjust: { fade: 0.4, saturation: -0.35, contrast: -0.15, temperature: 0.15 } } },
+  // 흑백 (추가)
+  { id: "bw-film", name: "흑백 필름", category: "흑백", look: { mono: {}, adjust: { contrast: 0.2, fade: 0.1 }, gamma: [1.05, 1.05, 1.05] } },
+  { id: "bw-noir", name: "누아르", category: "흑백", look: { mono: {}, adjust: { contrast: 0.6, shadows: -0.25, highlights: 0.1, exposure: -0.05 } } },
+  // 톤
+  { id: "tone-highkey", name: "하이키", category: "톤", look: { adjust: { exposure: 0.2, contrast: -0.2, highlights: 0.2, shadows: 0.3, saturation: -0.1 } } },
+  { id: "tone-lowkey", name: "로우키", category: "톤", look: { adjust: { exposure: -0.15, contrast: 0.3, shadows: -0.3, highlights: -0.1, saturation: -0.1 } } },
+  { id: "tone-matte", name: "매트", category: "톤", look: { adjust: { fade: 0.25, contrast: 0.1, saturation: -0.1 }, lift: [0.05, 0.05, 0.05] } },
+  { id: "tone-crisp", name: "또렷하게", category: "톤", look: { adjust: { contrast: 0.25, vibrance: 0.25, shadows: 0.1, highlights: -0.1 } } },
+  { id: "tone-muted", name: "차분하게", category: "톤", look: { adjust: { saturation: -0.35, contrast: -0.05, fade: 0.1 } } },
+  { id: "tone-warm", name: "따뜻하게", category: "톤", look: { adjust: { temperature: 0.25, tint: -0.03 } } },
+  { id: "tone-cool", name: "차갑게", category: "톤", look: { adjust: { temperature: -0.25, tint: 0.03 } } },
 ];
 
 export const FILTER_CATEGORIES = [...new Set(FILTER_PRESETS.map((f) => f.category))];

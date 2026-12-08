@@ -29,3 +29,24 @@ for (const dir of [...new Set(dirs)].sort()) {
 if (!existsSync(path.dirname(out))) mkdirSync(path.dirname(out), { recursive: true });
 writeFileSync(out, `ZapCut에 포함된 오픈 소스 소프트웨어 (${parts.length}개)\n\n${parts.join("\n")}`, "utf8");
 console.log(`licenses: ${parts.length}개 패키지 → ${path.relative(root, out)}`);
+
+// 필요할 때 내려받는 효과음·LUT의 출처 (src/library/packs/*.json에서 만든다. 파일은 설치본에 없고 GitHub 릴리스에서 받는다)
+const LICENSE_URL = { "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/", "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/", "CC-BY-SA-4.0": "https://creativecommons.org/licenses/by-sa/4.0/" };
+const packOut = path.join(root, "licenses", "DOWNLOADS-NOTICES.txt");
+const lines = [
+  "ZapCut에서 필요할 때 내려받는 효과음·필름 LUT의 출처와 라이선스",
+  "",
+  "이 파일들은 설치 파일에 들어 있지 않고, 처음 쓸 때 ZapCut GitHub 릴리스(sfx-v1, lut-v1)에서 하나씩 받습니다.",
+  "ZapCut이 길이를 다듬고 음량을 맞추거나(효과음), 33포인트 .cube로 변환·리샘플링(LUT)한 것입니다.",
+  "CC BY-SA 4.0 LUT는 변환한 파일도 같은 CC BY-SA 4.0으로 배포합니다. 필름 이름은 어떤 필름을 흉내 냈는지 설명할 뿐이며 상표권자와 관계없습니다.",
+  "",
+];
+for (const [kind, title] of [["sfx", "효과음"], ["lut", "필름 LUT"]]) {
+  const items = JSON.parse(readFileSync(path.join(root, "src", "library", "packs", `${kind}.json`), "utf8"));
+  if (!items.length) continue;
+  lines.push("=".repeat(72), `${title} (${items.length}개)`, "=".repeat(72), "");
+  for (const x of items) lines.push(`${x.name} [${x.id}] — ${x.source}${x.author && x.author !== x.source ? `, ${x.author}` : ""} — ${x.license} (${LICENSE_URL[x.license] ?? x.license_url ?? ""})`, `  ${x.url}`);
+  lines.push("");
+}
+writeFileSync(packOut, lines.join("\n"), "utf8");
+console.log(`licenses: 내려받는 라이브러리 출처 → ${path.relative(root, packOut)}`);

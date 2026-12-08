@@ -1,10 +1,11 @@
 // 라이브러리(템플릿·텍스트 템플릿·스티커·소리)의 참조 무결성
 import { describe, expect, it } from "vitest";
 import { FILTER_PRESETS, applyLook, bakeLut, clipColorFn, cubeText, parseCube } from "../src/core/color";
-import { EFFECTS } from "../src/core/effects";
+import { EFFECTS, VISUAL_FILTERS } from "../src/core/effects";
 import { IN_ANIMS, LOOP_ANIMS, OUT_ANIMS } from "../src/core/motion";
 import { TRANSITIONS } from "../src/core/transitions";
 import { DEFAULT_ADJUST } from "../src/core/types";
+import { PACKS, packUrl } from "../src/library/packs";
 import { SOUNDS } from "../src/library/sounds";
 import { STICKERS } from "../src/library/stickers";
 import { TEMPLATES } from "../src/library/templates";
@@ -43,6 +44,29 @@ describe("라이브러리 무결성", () => {
       expect(has(OUT_ANIMS, t.animOut?.id), t.id).toBe(true);
       expect(has(LOOP_ANIMS, t.animLoop?.id), t.id).toBe(true);
     }
+  });
+});
+
+describe("내려받는 라이브러리 (효과음·LUT)", () => {
+  it("항목이 완전하고 ID가 고유하다", () => {
+    expect(unique([...SOUNDS, ...PACKS.sfx].map((x) => x.id)), "합성 소리와 겹치지 않음").toBe(true);
+    for (const [kind, list] of Object.entries(PACKS)) {
+      expect(unique(list.map((x) => x.id)), kind).toBe(true);
+      expect(unique(list.map((x) => x.file)), kind).toBe(true);
+      for (const x of list) {
+        expect(x.file, x.id).toMatch(kind === "sfx" ? /^[a-z0-9-]+\.ogg$/ : /^[a-z0-9-]+\.cube$/);
+        expect(x.sha256, x.id).toMatch(/^[0-9a-f]{64}$/);
+        expect(x.bytes, x.id).toBeGreaterThan(0);
+        expect(x.name && x.category && x.source && x.url, x.id).toBeTruthy();
+        expect(x.license, x.id).toMatch(/^CC(0-1\.0|-BY(-SA)?-4\.0)$/);
+        expect(packUrl(kind as "sfx" | "lut", x), x.id).toMatch(/^https:\/\/github\.com\/DOCKERNOIN-VibeCoding\/ZapCut\/releases\/download\//);
+        if (kind === "sfx") expect(x.duration, x.id).toBeGreaterThan(0);
+        if (kind === "lut") expect(Buffer.from(x.preview!, "base64").length, x.id).toBe(9 * 9 * 9 * 3);
+      }
+    }
+  });
+  it("필터 탭의 시각 효과가 모두 효과 목록에 있다", () => {
+    for (const id of VISUAL_FILTERS) expect(has(EFFECTS, id), id).toBe(true);
   });
 });
 

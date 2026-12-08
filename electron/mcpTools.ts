@@ -133,7 +133,7 @@ export const TOOLS: Record<string, ToolDef> = {
   },
   add_sound: {
     title: "효과음·배경음악 추가",
-    description: "라이브러리 소리(list_library sounds: 효과음·배경음악)를 FFmpeg로 만들어 오디오 트랙에 놓는다. fill=true면 start부터 프로젝트 끝까지 이어 붙이고 끝에서 페이드 아웃(배경음악용, 기본 볼륨 0.6).",
+    description: "라이브러리 소리(list_library sounds)를 오디오 트랙에 놓는다. ZapCut 합성 소리는 FFmpeg로 만들고, 실제 녹음 효과음(category가 \"효과음/…\", source 표시, CC0)은 처음 쓸 때 인터넷에서 한 번 내려받는다. fill=true면 start부터 프로젝트 끝까지 이어 붙이고 끝에서 페이드 아웃(배경음악용, 기본 볼륨 0.6).",
     schema: {
       id,
       start: time.optional(),
@@ -145,7 +145,7 @@ export const TOOLS: Record<string, ToolDef> = {
   },
   add_effect: {
     title: "효과 추가",
-    description: "화면 효과(list_library effects)를 효과 트랙에 놓는다. 아래 화면 전체에 적용되며 params로 세기 등을 바꾼다(기본값은 list_library effects의 params). 일부만 가리려면 update_clip으로 mask를 준다.",
+    description: "화면 효과(list_library effects)를 효과 트랙에 놓는다. 옛날 영사기(projector)·무성영화·8mm·먼지 스크래치·빛 샘·브라운관 같은 질감 효과도 여기서 넣는다. 아래 화면 전체에 적용되며 params로 세기 등을 바꾼다(기본값은 list_library effects의 params). 일부만 가리려면 update_clip으로 mask를 준다.",
     schema: { id, start: time.optional(), duration: z.number().positive().optional().describe("기본 3초"), params: z.record(z.string(), z.number()).optional() },
   },
   apply_template: {
@@ -181,14 +181,14 @@ export const TOOLS: Record<string, ToolDef> = {
   list_library: {
     title: "라이브러리 목록",
     description:
-      "id 목록: titles(타이틀 템플릿), text_templates, transitions(전환), filters, effects, animations(등장·퇴장·반복), stickers, sounds(효과음·배경음악), templates(영상 템플릿), fonts(번들 글꼴).",
-    schema: { kind: z.enum(["titles", "text_templates", "transitions", "filters", "effects", "animations", "stickers", "sounds", "templates", "fonts"]) },
+      "id 목록: titles(타이틀 템플릿), text_templates, transitions(전환), filters, effects, animations(등장·퇴장·반복), stickers, sounds(효과음·배경음악, 내려받는 효과음은 source·license·downloaded 포함), luts(내려받는 필름 LUT), templates(영상 템플릿), fonts(번들 글꼴).",
+    schema: { kind: z.enum(["titles", "text_templates", "transitions", "filters", "effects", "animations", "stickers", "sounds", "luts", "templates", "fonts"]) },
     readOnly: true,
   },
   update_clip: {
     title: "클립 수정",
     description:
-      "클립 속성을 바꾼다. patch 키: start(이동), track_id(다른 트랙으로), duration, in(원본 시작), speed(0.1~10), volume(0~2), muted, fadeIn, fadeOut, transform{x,y,scale,rotation,opacity}, adjust{brightness,contrast,saturation,exposure,temperature,tint,highlights,shadows,vibrance,fade,hue,sharpen,vignette: -1~1}, text{TextStyle}, crop{l,t,r,b: 0~0.9}, canvas{type: none|color|blur, color, blur}, filter{id,intensity}, transition{id,duration}, animIn/animOut/animLoop{id,duration}, flipH, flipV, blend, chroma, mask, keyframes. 중첩 객체는 기존 값과 합쳐진다.",
+      "클립 속성을 바꾼다. patch 키: start(이동), track_id(다른 트랙으로), duration, in(원본 시작), speed(0.1~10), volume(0~2), muted, fadeIn, fadeOut, transform{x,y,scale,rotation,opacity}, adjust{brightness,contrast,saturation,exposure,temperature,tint,highlights,shadows,vibrance,fade,hue,sharpen,vignette: -1~1}, text{TextStyle}, crop{l,t,r,b: 0~0.9}, canvas{type: none|color|blur, color, blur}, filter{id,intensity}, lut{id(list_library luts),intensity}(처음 쓸 때 내려받음, null이면 제거), transition{id,duration}, animIn/animOut/animLoop{id,duration}, flipH, flipV, blend, chroma, mask, keyframes. 중첩 객체는 기존 값과 합쳐진다.",
     schema: { id, patch: z.record(z.string(), z.unknown()) },
   },
   delete_clips: {

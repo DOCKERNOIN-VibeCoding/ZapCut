@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, protocol, shell } from "electron";
 import { autoUpdater } from "electron-updater";
+import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -9,6 +10,7 @@ import { parseCube } from "../src/core/color";
 import { buildExportPlan, FILTER_PLACEHOLDER, type ExportAssets, type ExportSettings } from "../src/core/exportPlan";
 import type { MediaItem, Project } from "../src/core/types";
 import { SOUNDS } from "../src/library/sounds";
+import { findPackItem, PACKS, packUrl, type PackItem, type PackKind } from "../src/library/packs";
 import { trackBox, type Box } from "../src/core/track";
 import { runMcpBridge, setupControl } from "./control";
 import { encoders, extractFrame, filmstrip, makeProxy, needsProxy, probe, reverseRange, run, thumbnails, waveform } from "./ffmpeg";
@@ -146,6 +148,46 @@ ipcMain.handle("sound:generate", async (_e, id: string) => {
     await rename(tmp, file);
   }
   return file;
+});
+/** 내려받는 라이브러리 (효과음·LUT): id는 목록에 있는 것만, 받은 파일은 크기·SHA-256을 확인한다 */
+const packFile = async (kind: PackKind, id: string) => {
+  const item = findPackItem(kind, id);
+  if (!item) throw new Error(`알 수 없는 항목: ${kind}/${id}`);
+  return { item, file: path.join(await assetDir(path.join("library", kind)), item.file) };
+};
+async function fetchPackItem(kind: PackKind, item: PackItem) {
+  const res = await fetch(packUrl(kind, item));
+  if (!res.ok) throw new Error(`내려받기 실패 (HTTP ${res.status})`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length !== item.bytes || createHash("sha256").update(buf).digest("hex") !== item.sha256) throw new Error("내려받은 파일이 목록과 다릅니다");
+  return buf;
+}
+const packJobs = new Map<string, Promise<string>>();
+ipcMain.handle("pack:downloaded", async (_e, kind: PackKind) => {
+  const dir = await assetDir(path.join("library", kind));
+  const files = new Set(await readdir(dir));
+  return PACKS[kind].filter((x) => files.has(x.file)).map((x) => x.id);
+});
+ipcMain.handle("pack:download", async (_e, kind: PackKind, id: string) => {
+  const { item, file } = await packFile(kind, id);
+  if (existsSync(file)) return file;
+  const key = `${kind}/${id}`;
+  if (!packJobs.has(key))
+    packJobs.set(
+      key,
+      (async () => {
+        const buf = await fetchPackItem(kind, item);
+        await writeFile(`${file}.part`, buf);
+        await rename(`${file}.part`, file);
+        return file;
+      })().finally(() => packJobs.delete(key)),
+    );
+  return packJobs.get(key)!;
+});
+/** 미리 듣기: 받아 둔 파일이 있으면 그것을, 없으면 저장하지 않고 내용만 받아 돌려준다 */
+ipcMain.handle("pack:preview", async (_e, kind: PackKind, id: string) => {
+  const { item, file } = await packFile(kind, id);
+  return existsSync(file) ? readFile(file) : fetchPackItem(kind, item);
 });
 ipcMain.handle("cube:pick", async () => {
   const r = await dialog.showOpenDialog(win!, { title: "LUT 파일 가져오기", properties: ["openFile"], filters: [{ name: "3D LUT", extensions: ["cube"] }] });
@@ -471,6 +513,7 @@ ipcMain.handle("update:check", async () => {
 const LICENSE_FILES: Record<string, [string, string]> = {
   zapcut: ["licenses/ZapCut-LICENSE.txt", "LICENSE"],
   thirdParty: ["licenses/THIRD-PARTY-NOTICES.txt", "licenses/THIRD-PARTY-NOTICES.txt"],
+  downloads: ["licenses/DOWNLOADS-NOTICES.txt", "licenses/DOWNLOADS-NOTICES.txt"],
   ffmpeg: ["ffmpeg/FFMPEG-LICENSE.txt", "build/ffmpeg/FFMPEG-LICENSE.txt"],
   electron: ["../LICENSE.electron.txt", "node_modules/electron/dist/LICENSE"],
   chromium: ["../LICENSES.chromium.html", "node_modules/electron/dist/LICENSES.chromium.html"],

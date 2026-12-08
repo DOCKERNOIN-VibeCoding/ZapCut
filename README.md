@@ -19,8 +19,9 @@ CapCut의 코드와 에셋은 사용하지 않습니다. 자세한 내용은 [do
 - 배속 0.1~10배(음높이 유지), 볼륨 0~200%, 페이드, `.zapcut` 저장/자동 복구
 
 **CapCut식 기능 (2단계)**
-- 전환 25종, 효과 31종(효과 트랙), 조정 레이어
-- 필터 43종 + 조정 13항목 + 외부 .cube LUT
+- 전환 25종, 효과 37종(효과 트랙: 옛날 영사기·무성영화·8mm·먼지 스크래치·빛 샘·브라운관 포함), 조정 레이어
+- 필터 86종(필터 탭에서 고른 클립 화면으로 미리 보기) + 조정 13항목 + 외부 .cube LUT
+- **필요할 때 내려받는 라이브러리**: 실제 녹음 효과음 108종(Kenney·Freesound, CC0, 미리 듣기 가능)과 필름 LUT 34종(RawTherapee 필름 시뮬레이션 등, CC BY-SA 4.0 외). 설치 용량을 늘리지 않도록 목록만 들어 있고 처음 쓸 때 하나씩 받으며, 출처를 함께 표시합니다
 - 키프레임(위치·크기·회전·불투명도·볼륨, 이징 5종), 등장/퇴장/반복 애니메이션 41종
 - 마스크(선형·거울·원·사각), 크로마키 배경 제거, 블렌드 모드 9종, 자르기, 반전, 캔버스 블러
 - **가리기와 따라가기**: 마스크 키프레임, 화면 일부만 모자이크·블러·단색으로 가리기, 영역이 영상 속 대상을 따라가는 객체 추적, 얼굴 자동 찾기(YuNet, 이 PC에서만 처리)
@@ -72,7 +73,7 @@ Claude Code나 Claude Desktop 같은 MCP 클라이언트가 실행 중인 ZapCut
    Claude Desktop 등 설정 파일을 쓰는 클라이언트는 **JSON** 버튼으로 복사한 내용을 `mcpServers`에 넣습니다. 브리지는 앱 안의 Node로 실행되므로 Node를 따로 설치할 필요가 없습니다. ZapCut이 꺼져 있으면 브리지가 자동으로 켭니다.
 3. Claude에게 말로 시킵니다. 예: "이 폴더의 영상 세 개를 이어 붙이고 제목을 넣어 쇼츠용 9:16으로 내보내 줘".
 
-도구: `get_state`(상태) · `new_project` · `set_project` · `reframe`(포맷 변환: 비율·기준(가운데/얼굴)·자르기(꽉 채우기/1:1+여백)·블러) · `open_project` · `save_project` · `import_media`(경로나 http URL) · `add_to_timeline` · `add_text` · `add_title` · `add_text_template` · `add_sticker` · `add_sound`(효과음·배경음악, 끝까지 채우기) · `add_effect` · `apply_template`(영상 템플릿) · `caption`(자동 캡션) · `export_srt` · `cut_silence`(무음 잘라내기) · `keep_ranges`(고른 구간만 남기고 모든 트랙을 당겨 붙이기: 하이라이트) · `list_library`(타이틀·전환·필터·효과·애니메이션·스티커·소리·템플릿 id) · `update_clip` · `split_clip` · `delete_clips` · `detach_audio`(영상의 소리를 오디오 트랙으로 분리) · `select` · `set_playhead` · `undo`/`redo` · `screenshot`(미리보기 캡처, Claude가 결과를 눈으로 확인) · `export`/`export_status`/`cancel_export` · `app_info` · `recipes`(응용법).
+도구: `get_state`(상태) · `new_project` · `set_project` · `reframe`(포맷 변환: 비율·기준(가운데/얼굴)·자르기(꽉 채우기/1:1+여백)·블러) · `open_project` · `save_project` · `import_media`(경로나 http URL) · `add_to_timeline` · `add_text` · `add_title` · `add_text_template` · `add_sticker` · `add_sound`(효과음·배경음악, 끝까지 채우기, 내려받는 효과음은 자동으로 받음) · `add_effect` · `apply_template`(영상 템플릿) · `caption`(자동 캡션) · `export_srt` · `cut_silence`(무음 잘라내기) · `keep_ranges`(고른 구간만 남기고 모든 트랙을 당겨 붙이기: 하이라이트) · `list_library`(타이틀·전환·필터·효과·애니메이션·스티커·소리·필름 LUT·템플릿 id) · `update_clip`(필름 LUT는 `lut{id}`) · `split_clip` · `delete_clips` · `detach_audio`(영상의 소리를 오디오 트랙으로 분리) · `select` · `set_playhead` · `undo`/`redo` · `screenshot`(미리보기 캡처, Claude가 결과를 눈으로 확인) · `export`/`export_status`/`cancel_export` · `app_info` · `recipes`(응용법).
 
 - **응용법**: 여러 도구를 이어 쓰는 요청(예: "OOO 이야기한 부분만 하이라이트로 30초")의 처리 순서와 사용자에게 미리 알릴 한계를 [electron/mcp-recipes.md](electron/mcp-recipes.md)에 적어 두었습니다. 설치본에는 `resources\mcp\mcp-recipes.md`로 들어가고, Claude는 `recipes` 도구로 읽습니다. 서버 안내문(instructions)이 복잡한 요청 전에 이 문서를 읽으라고 알려 주므로, 연결된 Claude는 따로 설정하지 않아도 응용법을 씁니다.
 

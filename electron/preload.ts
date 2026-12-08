@@ -35,6 +35,9 @@ const api = {
   reverseRange: (file: string, start: number, length: number, hasAudio: boolean): Promise<string> => ipcRenderer.invoke("media:reverse", file, start, length, hasAudio),
   savePng: (name: string, dataUrl: string): Promise<string> => ipcRenderer.invoke("asset:savePng", name, dataUrl),
   generateSound: (id: string): Promise<string> => ipcRenderer.invoke("sound:generate", id),
+  packDownloaded: (kind: "sfx" | "lut"): Promise<string[]> => ipcRenderer.invoke("pack:downloaded", kind),
+  packDownload: (kind: "sfx" | "lut", id: string): Promise<string> => ipcRenderer.invoke("pack:download", kind, id),
+  packPreview: (kind: "sfx" | "lut", id: string): Promise<Uint8Array> => ipcRenderer.invoke("pack:preview", kind, id),
   pickCube: (): Promise<string | undefined> => ipcRenderer.invoke("cube:pick"),
   readCube: (file: string): Promise<{ size: number; data: Float32Array } | undefined> => ipcRenderer.invoke("cube:read", file),
   onImportExternal: (fn: (files: string[]) => void) => {

@@ -2,11 +2,12 @@ import { Beer, Copy, Github, PlugZap, RefreshCw, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ControlInfo, Settings } from "../../electron/control";
 import pkg from "../../package.json";
+import { PACKS } from "../library/packs";
 
 const REPO = "https://github.com/DOCKERNOIN-VibeCoding/ZapCut";
 const DONATE = "https://buymeacoffee.com/dockernoin";
 
-// 설치본에 들어 있는 오픈 소스. license = 정보 창에서 여는 라이선스 문서 (electron/main.ts LICENSE_FILES)
+// 쓰고 있는 오픈 소스·자료. license = 정보 창에서 여는 라이선스 문서 (electron/main.ts LICENSE_FILES)
 const CREDITS: { name: string; use: string; license: string; key: string; url: string; source?: string }[] = [
   { name: "FFmpeg", use: "영상 분석·변환·내보내기 (gyan.dev 빌드)", license: "GPL v3", key: "ffmpeg", url: "https://ffmpeg.org", source: "https://www.gyan.dev/ffmpeg/builds/" },
   { name: "Electron", use: "데스크톱 앱 (Chromium 포함)", license: "MIT", key: "electron", url: "https://www.electronjs.org" },
@@ -22,6 +23,13 @@ const CREDITS: { name: string; use: string; license: string; key: string; url: s
   { name: "Pretendard", use: "글꼴", license: "OFL 1.1", key: "pretendard", url: "https://github.com/orioncactus/pretendard" },
   { name: "Bebas Neue", use: "글꼴", license: "OFL 1.1", key: "bebas", url: "https://github.com/dharmatype/Bebas-Neue" },
   { name: "Pacifico", use: "글꼴", license: "OFL 1.1", key: "pacifico", url: "https://github.com/googlefonts/Pacifico" },
+  // 필요할 때 내려받는 효과음·LUT (출처별로 한 줄, 전체 목록은 DOWNLOADS-NOTICES.txt)
+  ...(["sfx", "lut"] as const).flatMap((kind) =>
+    [...new Set(PACKS[kind].map((x) => x.source))].map((source) => {
+      const items = PACKS[kind].filter((x) => x.source === source);
+      return { name: source, use: `${kind === "sfx" ? "효과음" : "필름 LUT"} ${items.length}개 (필요할 때 내려받기)`, license: [...new Set(items.map((x) => x.license))].join(" · "), key: "downloads", url: items[0].url };
+    }),
+  ),
 ];
 
 type Check = Awaited<ReturnType<typeof window.zapcut.checkUpdate>> | { state: "checking" };

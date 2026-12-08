@@ -1,14 +1,12 @@
-import { EyeOff, Film, ScanFace, FolderOpen, Image as ImageIcon, LayoutTemplate, Music, Plus, Shuffle, Sliders, Sparkles, Sticker, Trash2, Type, Wand2, Play } from "lucide-react";
+import { EyeOff, Film, ScanFace, FolderOpen, Image as ImageIcon, LayoutTemplate, Music, Plus, Shuffle, Sliders, Sparkles, Sticker, Trash2, Type, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { FILTER_CATEGORIES, FILTER_PRESETS, presetSwatch } from "../core/color";
 import { EFFECT_CATEGORIES, EFFECTS } from "../core/effects";
-import { clipEnd, findClip } from "../core/timeline";
+import { clipEnd } from "../core/timeline";
 import { adjacentPairs, DEFAULT_TRANSITION_DURATION, TRANSITION_CATEGORIES, TRANSITIONS } from "../core/transitions";
 import type { Clip, MediaItem } from "../core/types";
-import { addSound, addSticker, applyTemplate } from "../editor/actions";
+import { addSticker, applyTemplate } from "../editor/actions";
 import { findFaces } from "../editor/faces";
 import { mediaUrl, useEditor, type ResourceTab } from "../editor/store";
-import { SOUNDS } from "../library/sounds";
 import { STICKER_CATEGORIES, STICKERS } from "../library/stickers";
 import { TEMPLATE_CATEGORIES, TEMPLATES } from "../library/templates";
 import { TEXT_TEMPLATE_CATEGORIES, TEXT_TEMPLATES } from "../library/textTemplates";
@@ -16,6 +14,8 @@ import { TITLE_CATEGORIES, TITLE_TEMPLATES } from "../library/titleTemplates";
 import { shortTime } from "./format";
 import { MEDIA_DND, TRANSITION_DND } from "./Timeline";
 import { CaptionPanel } from "./CaptionPanel";
+import { FilterPanel } from "./FilterPanel";
+import { SoundList } from "./SoundList";
 import { TitleThumb } from "./TitleThumb";
 import { TransitionThumb } from "./TransitionThumb";
 
@@ -112,15 +112,6 @@ export function ResourcePanel() {
     const paths = [...e.dataTransfer.files].map((f) => window.zapcut.pathForFile(f)).filter(Boolean);
     if (paths.length) await useEditor.getState().importFiles(paths);
   };
-  const applyFilter = (id: string) => {
-    const s = useEditor.getState();
-    const targets = s.selection.filter((cid) => {
-      const k = findClip(s.project, cid)?.clip.kind;
-      return k === "video" || k === "image" || k === "adjust";
-    });
-    if (!targets.length) return s.notify("필터를 적용할 영상/사진/조정 클립을 먼저 선택하세요");
-    s.commit((p) => ({ ...p, tracks: p.tracks.map((t) => ({ ...t, clips: t.clips.map((c) => (targets.includes(c.id) ? { ...c, filter: id ? { id, intensity: c.filter?.intensity ?? 1 } : undefined } : c)) })) }));
-  };
   const applyTransition = (id: string, all = false) => {
     const s = useEditor.getState();
     const targets = transitionTargets(all);
@@ -185,17 +176,7 @@ export function ResourcePanel() {
                 {audioList.length === 0 && <p className="muted small">가져온 음악·녹음 파일이 여기에 표시됩니다.</p>}
               </>
             ) : (
-              <div className="sound-list">
-                {SOUNDS.filter((s) => s.category === (audioTab === "sfx" ? "효과음" : "배경음악")).map((s) => (
-                  <button key={s.id} className="sound-row" onClick={() => addSound(s.id)} title="재생헤드 위치에 추가">
-                    <Play size={13} />
-                    <span className="sound-name">{s.name}</span>
-                    <span className="muted small">{s.duration.toFixed(1)}초</span>
-                    <Plus size={14} />
-                  </button>
-                ))}
-                <p className="muted small">모든 소리는 ZapCut이 직접 합성합니다. 처음 추가할 때 한 번 만들어집니다.</p>
-              </div>
+              <SoundList kind={audioTab === "sfx" ? "효과음" : "배경음악"} />
             )}
           </>
         )}
@@ -344,22 +325,7 @@ export function ResourcePanel() {
           </>
         )}
 
-        {tab === "filter" && (
-          <>
-            <p className="muted small">영상/사진(또는 조정 레이어)을 선택한 뒤 누르세요. 강도는 속성 패널의 ‘조정’ 탭에서 바꿉니다.</p>
-            <Categorized
-              categories={FILTER_CATEGORIES}
-              items={[{ id: "", name: "원본", category: "", look: {} }, ...FILTER_PRESETS]}
-              cat={(f) => f.category}
-              render={(f) => (
-                <button key={f.id || "none"} className="filter-preset" onClick={() => applyFilter(f.id)}>
-                  <span className="swatch" style={{ background: f.id ? presetSwatch(f) : "linear-gradient(135deg,#e8b48a 30%,#4f8fd6 30% 55%,#5fae6a 55% 80%,#30303a 80%)" }} />
-                  <small>{f.name}</small>
-                </button>
-              )}
-            />
-          </>
-        )}
+        {tab === "filter" && <FilterPanel />}
 
         {tab === "adjust" && (
           <div className="adjust-intro">

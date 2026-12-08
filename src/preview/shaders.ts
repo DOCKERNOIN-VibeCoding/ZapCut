@@ -170,6 +170,42 @@ vec3 hueRot(vec3 c, float deg) {
   return clamp(vec3(y + 1.403 * v2, y - 0.344 * u2 - 0.714 * v2, y + 1.770 * u2), 0.0, 1.0);
 }
 vec3 zoom(vec2 uv, float z) { return S(0.5 + (uv - 0.5) / z).rgb; }
+// 필름 효과 (core/effects.ts의 weave/flicker/scratches/dust/leak과 같은 수식)
+float flick(float amp) { return amp * (0.6 * sin(u_t * 41.3) + 0.4 * sin(u_t * 97.1)); }
+vec3 weave(vec2 px, float amp) {
+  vec2 d = vec2(amp * 0.8 * u_k * sin(u_t * 7.3), amp * 2.5 * u_k * (0.7 * sin(u_t * 13.7) + 0.3 * sin(u_t * 31.9)));
+  vec2 sz = floor(u_res * 1.02 * 0.5 + 0.5) * 2.0;
+  return S((px + floor((sz - u_res) * 0.5 + d)) / sz).rgb;
+}
+float scratches(vec2 px, float amt) {
+  float vs = mod(floor(u_t * 12.0), 64.0), ps = mod(floor(u_t * 2.0), 64.0), m = 1.0;
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float on = step(hash(vec2(fi, vs)), 0.8 * amt) * step(hash(vec2(fi + 5.0, ps)), 0.7);
+    float x = hash(vec2(fi + 11.0, ps)) * u_res.x;
+    float w = (0.6 + hash(vec2(fi + 23.0, ps))) * u_k;
+    m *= 1.0 - on * 0.5 * exp(-abs(px.x - x) / w);
+  }
+  return m;
+}
+float dustAt(vec2 q, float s, float thr) { return step(thr, hash(vec2(q.x + s * 17.13, q.y + s * 3.71))); }
+float dust(vec2 px, float amt) {
+  vec2 n = floor(u_res / 6.0 + 0.5);
+  vec2 g = clamp(px * n / u_res - 0.5, vec2(0.0), n - 1.0);
+  vec2 i = floor(g), fr = g - i, j = min(i + 1.0, n - 1.0);
+  float s = mod(floor(u_t * 12.0), 64.0), thr = 1.0 - 0.0008 * amt;
+  float v = mix(mix(dustAt(i, s, thr), dustAt(vec2(j.x, i.y), s, thr), fr.x), mix(dustAt(vec2(i.x, j.y), s, thr), dustAt(j, s, thr), fr.x), fr.y);
+  return 1.0 - 0.85 * v;
+}
+vec3 leak(vec2 uv, float amt, float speed) {
+  float T = u_t * speed;
+  vec2 d1 = uv - vec2(0.15 + 0.25 * sin(T * 0.41), 0.25 + 0.2 * sin(T * 0.67 + 1.0));
+  vec2 d2 = uv - vec2(0.85 + 0.12 * sin(T * 0.53 + 2.0), 0.7 + 0.2 * sin(T * 0.29 + 4.0));
+  float L = 0.6 * amt * (exp(-dot(d1, d1) / 0.08) + 0.7 * exp(-dot(d2, d2) / 0.05));
+  return clamp(L * vec3(1.0, 0.45, 0.15), 0.0, 1.0);
+}
+vec3 screen(vec3 a, vec3 b) { return 1.0 - (1.0 - a) * (1.0 - b); }
+vec3 grain(vec3 c, vec2 px, float n) { return c + (hash(px + fract(u_t) * 13.0) - 0.5) * 2.0 * n / 255.0; }
 void main() {
   vec2 uv = v_uv;
   vec2 px = uv * u_res;
@@ -218,6 +254,41 @@ void main() {
   else if (u_kind == 22) c = rgbShift(uv, floor(u_a * 30.0 * k + 0.5));
   else if (u_kind == 23) { if (sin(u_t * 6.2831853 * u_b) < 0.0) c = vec3(luma601(c)); }
   else if (u_kind == 24) { float h = max(2.0, floor(3.0 * k + 0.5)); if (mod(floor(px.y), h) < 1.0) c *= 1.0 - 0.6 * u_a; }
+  else if (u_kind == 25) {
+    c = clamp(sepia(weave(px, u_a), 0.85 * u_a) + flick(0.07 * u_a), 0.0, 1.0);
+    c *= scratches(px, u_a) * dust(px, u_a) * vig(px, 0.6 * u_a + 0.0001);
+    c = grain(c, px, floor(u_a * 22.0 + 0.5));
+  }
+  else if (u_kind == 26) {
+    c = vec3(luma601(weave(px, 1.5 * u_a)));
+    c = clamp((c - 0.5) * (1.0 + 0.4 * u_a) + 0.5 + flick(0.1 * u_a), 0.0, 1.0);
+    c *= scratches(px, u_a) * dust(px, 1.5 * u_a) * vig(px, 0.7 * u_a + 0.0001);
+    c = grain(c, px, floor(u_a * 30.0 + 0.5));
+  }
+  else if (u_kind == 27) {
+    vec3 L = vec3(0.1, 0.06, 0.02) * u_a;
+    c = L + weave(px, 0.5 * u_a) * (1.0 - L);
+    c = clamp(mix(vec3(luma601(c)), c, 1.0 - 0.25 * u_a) + flick(0.03 * u_a), 0.0, 1.0);
+    c = screen(c, leak(uv, 0.7 * u_a, 1.0)) * vig(px, 0.7 * u_a + 0.0001);
+    c = grain(c, px, floor(u_a * 35.0 + 0.5));
+  }
+  else if (u_kind == 28) c *= scratches(px, u_a) * dust(px, u_a);
+  else if (u_kind == 29) {
+    vec2 d = px - u_res * 0.5;
+    float q = dot(d, d) / dot(u_res * 0.5, u_res * 0.5);
+    vec2 sp = u_res * 0.5 + d * (1.0 + 0.1 * u_a * q + 0.03 * u_a * q * q);
+    if (sp.x < 0.0 || sp.y < 0.0 || sp.x >= u_res.x || sp.y >= u_res.y) c = vec3(0.0);
+    else {
+      c = S(sp / u_res).rgb;
+      vec3 m = vec3(1.0 - 0.35 * u_a);
+      m[int(mod(floor(sp.x), 3.0))] = 1.0;
+      c *= m;
+      float h = max(2.0, floor(3.0 * k + 0.5));
+      if (mod(floor(sp.y), h) < 1.0) c *= 1.0 - 0.5 * u_a;
+      c *= vig(px, 0.5 * u_a + 0.0001);
+    }
+  }
+  else if (u_kind == 45) c = screen(c, leak(uv, u_a, u_b));
   else if (u_kind == 30 || u_kind == 31) {
     vec2 tx = 1.0 / u_res;
     vec3 p00 = S(uv + tx * vec2(-1, -1)).rgb, p10 = S(uv + tx * vec2(0, -1)).rgb, p20 = S(uv + tx * vec2(1, -1)).rgb;

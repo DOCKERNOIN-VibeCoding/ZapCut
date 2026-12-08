@@ -32,12 +32,14 @@ import {
 import { instantiateTitle, titleLabel } from "../core/titles";
 import { TRANSITIONS } from "../core/transitions";
 import type { Clip, MediaItem, Project } from "../core/types";
+import { findPackItem, packCredit, PACKS } from "../library/packs";
 import { SOUNDS } from "../library/sounds";
 import { STICKERS } from "../library/stickers";
 import { TEMPLATES } from "../library/templates";
 import { TEXT_TEMPLATES } from "../library/textTemplates";
 import { TITLE_TEMPLATES } from "../library/titleTemplates";
 import { applyTemplate, soundMedia, stickerClip, stickerMedia } from "./actions";
+import { usePacks } from "./packs";
 import { autoCaption } from "./captions";
 import { renderTextAssets } from "./exportAssets";
 import { reframe } from "./reframe";
@@ -290,9 +292,9 @@ export const handlers: Record<string, Handler> = {
   },
 
   add_sound: async ({ id, start, duration, volume, fill, fade_out }) => {
-    need(SOUNDS.some((d) => d.id === id), `소리를 찾을 수 없습니다: ${id} (list_library sounds)`);
+    need(SOUNDS.some((d) => d.id === id) || findPackItem("sfx", id), `소리를 찾을 수 없습니다: ${id} (list_library sounds)`);
     const m = await soundMedia(id);
-    need(m, "소리 파일을 만들지 못했습니다");
+    need(m, "소리 파일을 만들거나 내려받지 못했습니다 (내려받는 효과음은 인터넷 연결 필요)");
     const st = s();
     const t0 = start ?? st.playhead;
     const clips: Clip[] = [];
@@ -367,7 +369,7 @@ export const handlers: Record<string, Handler> = {
     return out;
   },
 
-  list_library: ({ kind }) => {
+  list_library: async ({ kind }) => {
     switch (kind) {
       case "titles":
         return TITLE_TEMPLATES.map((t) => ({ id: t.id, name: t.name, category: t.category, duration: t.duration ?? 4, texts: t.layers.filter((l) => l.text).map((l) => ({ label: l.text!.label, content: l.text!.content })) }));
@@ -383,8 +385,19 @@ export const handlers: Record<string, Handler> = {
         return [...IN_ANIMS, ...OUT_ANIMS, ...LOOP_ANIMS].map((a) => ({ id: a.id, name: a.name, kind: a.kind, textOnly: a.textOnly ?? false }));
       case "stickers":
         return STICKERS.map((x) => ({ id: x.id, name: x.name, category: x.category }));
-      case "sounds":
-        return SOUNDS.map((x) => ({ id: x.id, name: x.name, category: x.category, duration: x.duration }));
+      case "sounds": {
+        await usePacks.getState().refresh("sfx");
+        const got = usePacks.getState().downloaded.sfx;
+        return [
+          ...SOUNDS.map((x) => ({ id: x.id, name: x.name, category: x.category, duration: x.duration, source: "ZapCut 합성" })),
+          ...PACKS.sfx.map((x) => ({ id: x.id, name: x.name, category: `효과음/${x.category}`, duration: x.duration, source: packCredit(x), license: x.license, downloaded: got.includes(x.id) })),
+        ];
+      }
+      case "luts": {
+        await usePacks.getState().refresh("lut");
+        const got = usePacks.getState().downloaded.lut;
+        return PACKS.lut.map((x) => ({ id: x.id, name: x.name, category: x.category, source: packCredit(x), license: x.license, downloaded: got.includes(x.id) }));
+      }
       case "templates":
         return TEMPLATES.map((t) => ({ id: t.id, name: t.name, category: t.category, description: t.description, aspect: t.aspect, slots: t.slots, slotDuration: t.slotDuration }));
       case "fonts":
@@ -394,13 +407,21 @@ export const handlers: Record<string, Handler> = {
     }
   },
 
-  update_clip: ({ id, patch }) => {
-    const st = s();
-    const found = findClip(st.project, id);
+  update_clip: async ({ id, patch }) => {
+    const found = findClip(s().project, id);
     need(found, `클립을 찾을 수 없습니다: ${id}`);
     const { start, track_id, speed, transform, adjust, text, ...rest } = patch as Args;
     const unknown = Object.keys(rest).filter((k) => !CLIP_KEYS.includes(k));
     need(!unknown.length, `알 수 없는 속성: ${unknown.join(", ")}`);
+    // 내려받는 LUT: lut{id,intensity} → 받아서 파일 경로로
+    if (rest.lut?.id) {
+      const item = findPackItem("lut", rest.lut.id);
+      need(item, `LUT를 찾을 수 없습니다: ${rest.lut.id} (list_library luts)`);
+      const file = await usePacks.getState().download("lut", item!.id);
+      need(file, "LUT를 내려받지 못했습니다 (인터넷 연결 확인)");
+      rest.lut = { path: file, name: item!.name, intensity: rest.lut.intensity ?? found!.clip.lut?.intensity ?? 1 };
+    }
+    const st = s();
     st.commit((p) => {
       let next = mapClip(p, id, (c) => {
         const m = c.mediaId ? p.media.find((x) => x.id === c.mediaId) : undefined;

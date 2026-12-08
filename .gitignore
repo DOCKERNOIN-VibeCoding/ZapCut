@@ -8,3 +8,4 @@ build/ffmpeg/
 REA/
 # 빌드할 때 node_modules에서 모으는 파일
 licenses/THIRD-PARTY-NOTICES.txt
+licenses/DOWNLOADS-NOTICES.txt

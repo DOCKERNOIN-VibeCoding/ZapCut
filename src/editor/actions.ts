@@ -2,9 +2,11 @@
 import { defaultParams, findEffect } from "../core/effects";
 import { canvasSize, clipEnd, clipFromMedia, effectClip, findClip, newTrack, normalize, placeClip, splitClip, textClip, uid } from "../core/timeline";
 import { DEFAULT_TRANSFORM, type Clip, type Keyframe, type MediaItem, type Project } from "../core/types";
+import { findPackItem } from "../library/packs";
 import { SOUNDS } from "../library/sounds";
 import { STICKERS, type StickerDef } from "../library/stickers";
 import type { CameraMove, TemplateDef } from "../library/templates";
+import { usePacks } from "./packs";
 import { useEditor } from "./store";
 
 const ed = () => useEditor.getState();
@@ -33,11 +35,14 @@ export async function stickerMedia(def: StickerDef): Promise<MediaItem | undefin
   return m;
 }
 
+/** 소리 라이브러리 항목을 미디어로: 합성 소리는 만들고, 내려받는 효과음은 받아서 가져온다 */
 export async function soundMedia(id: string): Promise<MediaItem | undefined> {
   const def = SOUNDS.find((s) => s.id === id);
-  if (!def) return undefined;
-  const file = await window.zapcut.generateSound(id);
-  const [m] = await ed().importFiles([file], { keepAspect: true, names: [def.name] });
+  const item = def ? undefined : findPackItem("sfx", id);
+  if (!def && !item) return undefined;
+  const file = def ? await window.zapcut.generateSound(id) : await usePacks.getState().download("sfx", id);
+  if (!file) return undefined;
+  const [m] = await ed().importFiles([file], { keepAspect: true, names: [(def ?? item)!.name] });
   return m;
 }
 
