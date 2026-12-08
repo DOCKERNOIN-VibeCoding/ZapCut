@@ -14,6 +14,7 @@ import { TITLE_CATEGORIES, TITLE_TEMPLATES } from "../library/titleTemplates";
 import { shortTime } from "./format";
 import { MEDIA_DND, TRANSITION_DND } from "./Timeline";
 import { CaptionPanel } from "./CaptionPanel";
+import { useEffectHover } from "./EffectHover";
 import { FilterPanel } from "./FilterPanel";
 import { SoundList } from "./SoundList";
 import { TitleThumb } from "./TitleThumb";
@@ -101,6 +102,7 @@ export function ResourcePanel() {
   const [audioTab, setAudioTab] = useState<"mine" | "sfx" | "bgm">("sfx");
   const [textTab, setTextTab] = useState<"template" | "title" | "basic" | "caption">("template");
   const visibleMedia = useMemo(() => media.filter((m) => !m.sticker), [media]);
+  const fxHover = useEffectHover();
 
   const importDialog = async () => {
     const paths = await window.zapcut.pickMedia();
@@ -276,13 +278,13 @@ export function ResourcePanel() {
                 <ScanFace size={13} /> 얼굴 찾기
               </button>
             </div>
-            <p className="muted small">누르면 재생헤드 위치의 효과 트랙에 3초짜리 효과가 놓입니다. 그 아래 모든 화면에 적용되며, 속성 패널의 '영역' 탭에서 일부만 적용할 수도 있습니다.</p>
+            <p className="muted small">마우스를 올리면 고른 클립(없으면 견본 화면)에 입힌 모습이 보이고, 누르면 재생헤드 위치의 효과 트랙에 3초짜리 효과가 놓입니다. 그 아래 모든 화면에 적용되며, 속성 패널의 '영역' 탭에서 일부만 적용할 수도 있습니다.</p>
             <Categorized
               categories={EFFECT_CATEGORIES}
               items={EFFECTS}
               cat={(e) => e.category}
               render={(e) => (
-                <button key={e.id} className="fx-preset" onClick={() => useEditor.getState().addEffect(e.id)}>
+                <button key={e.id} className="fx-preset" onClick={() => useEditor.getState().addEffect(e.id)} {...fxHover.bind(e.id)}>
                   <span className={`fx-icon fx-${e.category}`}>
                     <Sparkles size={18} />
                   </span>
@@ -290,6 +292,7 @@ export function ResourcePanel() {
                 </button>
               )}
             />
+            {fxHover.preview}
           </>
         )}
 

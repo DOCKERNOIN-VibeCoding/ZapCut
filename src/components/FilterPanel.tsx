@@ -7,6 +7,7 @@ import { usePacks } from "../editor/packs";
 import { mediaUrl, useEditor } from "../editor/store";
 import { packCredit, PACKS } from "../library/packs";
 import { colorThumb, effectThumb, loadThumbSource, lutThumb } from "../preview/thumbs";
+import { useEffectHover } from "./EffectHover";
 
 const VISUAL = "시각 효과";
 const LUT = "필름 LUT";
@@ -67,6 +68,7 @@ export function FilterPanel() {
   const thumbs = useThumbs(useThumbSource());
   const lutReady = usePacks((s) => s.downloaded.lut);
   const busy = usePacks((s) => s.downloading);
+  const fxHover = useEffectHover();
   useEffect(() => {
     usePacks.getState().refresh("lut");
   }, []);
@@ -124,7 +126,7 @@ export function FilterPanel() {
           const lut = it.lut ? lutItem(it.id) : undefined;
           const title = it.fx ? "효과 트랙에 놓기" : lut ? `${lut.category} · 출처: ${packCredit(lut)} (${lut.license})${lutReady.includes(it.id) ? "" : "\n누르면 내려받아 적용합니다"}` : undefined;
           return (
-            <button key={key(it)} className="filter-preset" onClick={() => (it.fx ? applyVisual(it.id) : it.lut ? applyLut(it.id) : applyFilter(it.id))} title={title}>
+            <button key={key(it)} className="filter-preset" onClick={() => (it.fx ? applyVisual(it.id) : it.lut ? applyLut(it.id) : applyFilter(it.id))} title={title} {...(it.fx ? fxHover.bind(it.id) : {})}>
               <span className="swatch" style={{ background: img ? `center / cover url("${img}")` : preset ? presetSwatch(preset) : it.fx || it.lut ? "var(--panel-3)" : ORIGINAL_SWATCH }}>
                 {it.fx && <Sparkles size={13} className="swatch-badge" />}
                 {it.lut && busy.includes(`lut/${it.id}`) && <Loader2 size={13} className="swatch-badge spin" />}
@@ -135,6 +137,7 @@ export function FilterPanel() {
           );
         })}
       </div>
+      {fxHover.preview}
     </>
   );
 }

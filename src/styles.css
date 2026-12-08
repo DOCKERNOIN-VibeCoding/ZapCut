@@ -290,6 +290,9 @@ input[type="color"] { width: 34px; height: 24px; padding: 1px; }
 .fx-preset { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px; border-radius: 8px; background: var(--panel-2); border: 1px solid transparent; }
 .fx-preset:hover { border-color: var(--accent); }
 .fx-preset small { color: var(--muted); font-size: 11px; text-align: center; }
+.fx-hover { position: fixed; z-index: 50; padding: 8px; border-radius: 8px; background: #2c2c33; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.fx-hover canvas { display: block; width: 384px; height: 216px; border-radius: 4px; }
+.fx-hover-name { margin-top: 6px; font-size: 12px; }
 .fx-icon { width: 54px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, #6b3fa0, #b14fd1); }
 .fx-카메라 { background: linear-gradient(135deg, #2b6cb0, #4fd1c5); }
 .fx-레트로 { background: linear-gradient(135deg, #a0522d, #e0a060); }
